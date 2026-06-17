@@ -1,0 +1,24 @@
+{% extends 'tickets/base.html' %}
+{% block content %}
+<h2>{% if is_edit %}Редактирование заявки №{{ ticket.id }}{% else %}Создание новой заявки{% endif %}</h2>
+<hr>
+
+<form method="post" enctype="multipart/form-data" style="max-width: 600px;">
+    {% csrf_token %}
+    <p>
+        <label><b>Заголовок заявки:</b></label><br>
+        <input type="text" name="title" value="{% if is_edit %}{{ ticket.title }}{% endif %}" style="width: 100%; padding: 8px;" required>
+    </p>
+    <p>
+        <label><b>Описание проблемы / сервиса:</b></label><br>
+        <textarea name="description" rows="6" style="width: 100%; padding: 8px;" required>{% if is_edit %}{{ ticket.description }}{% endif %}</textarea>
+    </p>
+    <p>
+        <label><b>Прикрепить файл (документ/скриншот):</b></label><br>
+        <input type="file" name="file">
+    </p>
+    <br>
+    <button type="submit" class="btn btn-success">{% if is_edit %}Сохранить изменения{% else %}Отправить заявку{% endif %}</button>
+    <a href="{% url 'ticket_list' %}" class="btn btn-danger">Отмена</a>
+</form>
+{% endblock %}

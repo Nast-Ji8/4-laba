@@ -1,0 +1,63 @@
+{% extends 'tickets/base.html' %}
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center;">
+    <h2>Заявка №{{ ticket.id }}: {{ ticket.title }}</h2>
+    <div>
+        {% if ticket.status == 'new' %}<span class="badge bg-new" style="font-size: 16px;">Новая</span>{% endif %}
+        {% if ticket.status == 'in_progress' %}<span class="badge bg-progress" style="font-size: 16px;">В работе</span>{% endif %}
+        {% if ticket.status == 'closed' %}<span class="badge bg-closed" style="font-size: 16px;">Закрыта</span>{% endif %}
+    </div>
+</div>
+
+<hr>
+
+<p><b>Описание:</b></p>
+<div style="background: #f9f9f9; padding: 15px; border-left: 4px solid #3498db; margin-bottom: 20px;">
+    {{ ticket.description }}
+</div>
+
+<p><b>Прикрепленный файл:</b> 
+    {% if ticket.file %}
+        <a href="{{ ticket.file.url }}" target="_blank">📄 Скачать файл</a>
+    {% else %}
+        <span style="color: gray;">Файл не прикреплен</span>
+    {% endif %}
+</p>
+
+<p><b>Автор:</b> {{ ticket.creator.username }} | <b>Создана:</b> {{ ticket.created_at|date:"d.m.Y H:i" }}</p>
+
+{% if request.user.role == 'admin' or request.user.role == 'moderator' %}
+<div style="background: #fff3cd; padding: 15px; border-radius: 4px; margin: 20px 0;">
+    <h4>Управление статусом (Панель сотрудника)</h4>
+    <form method="post" style="display: flex; gap: 10px;">
+        {% csrf_token %}
+        <select name="new_status" style="padding: 5px;">
+            <option value="new" {% if ticket.status == 'new' %}selected{% endif %}>Новая</option>
+            <option value="in_progress" {% if ticket.status == 'in_progress' %}selected{% endif %}>В работе</option>
+            <option value="closed" {% if ticket.status == 'closed' %}selected{% endif %}>Закрыть заявку</option>
+        </select>
+        <button type="submit" class="btn btn-success">Обновить статус</button>
+    </form>
+</div>
+{% endif %}
+
+<hr>
+
+<h3>💬 Комментарии ({{ comments.count }})</h3>
+<div style="margin-bottom: 20px;">
+    {% for comment in comments %}
+        <div style="background: #f4f6f9; padding: 10px; border-radius: 4px; margin-bottom: 10px;">
+            <b>{{ comment.author.username }}</b> <small style="color: gray;">({{ comment.created_at|date:"d.m.Y H:i" }})</small>
+            <p style="margin: 5px 0 0 0;">{{ comment.text }}</p>
+        </div>
+    {% empty %}
+        <p style="color: gray;">Комментариев пока нет.</p>
+    {% endfor %}
+</div>
+
+<form method="post">
+    {% csrf_token %}
+    <textarea name="comment_text" rows="3" style="width: 100%; padding: 10px;" placeholder="Оставьте комментарий..." required></textarea><br><br>
+    <button type="submit" class="btn btn-primary">Отправить комментарий</button>
+</form>
+{% endblock %}

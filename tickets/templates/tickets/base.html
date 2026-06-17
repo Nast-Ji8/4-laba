@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Портал заявок{% endblock %}</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 20px; background-color: #f4f6f9; }
+        .navbar { background: #2c3e50; padding: 15px; color: white; margin-bottom: 20px; display: flex; justify-content: space-between; }
+        .navbar a { color: white; text-decoration: none; margin-right: 15px; }
+        .container { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        .btn { padding: 8px 15px; border: none; border-radius: 4px; cursor: pointer; text-decoration: none; display: inline-block; }
+        .btn-primary { background: #3498db; color: white; }
+        .btn-success { background: #2ecc71; color: white; }
+        .btn-danger { background: #e74c3c; color: white; }
+        .badge { padding: 4px 8px; border-radius: 4px; font-size: 12px; color: white; }
+        .bg-new { background: #f1c40f; color: black; }
+        .bg-progress { background: #3498db; }
+        .bg-closed { background: #95a5a6; }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div>
+            <a href="{% url 'ticket_list' %}"><b>🎫 Корпоративный Портал</b></a>
+            <a href="{% url 'ticket_list' %}">Все заявки</a>
+            <a href="{% url 'ticket_create' %}">➕ Создать заявку</a>
+            {% if request.user.role == 'admin' or request.user.role == 'moderator' %}
+                <a href="{% url 'moderator_panel' %}" style="color: #e74c3c;">⚙️ Панель модератора</a>
+            {% endif %}
+        </div>
+        <div>
+            Пользователь: <b>{{ request.user.username }}</b> (Роль: {{ request.user.get_role_display }})
+        </div>
+    </div>
+    <div class="container">
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>

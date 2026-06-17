@@ -1,0 +1,51 @@
+{% extends 'tickets/base.html' %}
+{% block content %}
+<h2>Список корпоративных заявок</h2>
+
+<div style="margin-bottom: 20px; background: #eee; padding: 10px; border-radius: 4px;">
+    <b>Фильтрация по статусу:</b>
+    <a href="?">Все</a> | 
+    <a href="?status=new">Новые</a> | 
+    <a href="?status=in_progress">В работе</a> | 
+    <a href="?status=closed">Закрытые</a>
+</div>
+
+<table style="width: 100%; border-collapse: collapse; text-align: left;">
+    <thead>
+        <tr style="background: #f2f2f2; border-bottom: 2px solid #ddd;">
+            <th style="padding: 10px;">ID</th>
+            <th>Заголовок</th>
+            <th>Создатель</th>
+            <th>Статус</th>
+            <th>Дата создания</th>
+            <th>Действие</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for ticket in tickets %}
+        <tr style="border-bottom: 1px solid #ddd;">
+            <td style="padding: 10px;">{{ ticket.id }}</td>
+            <td><a href="{% url 'ticket_detail' ticket.pk %}">{{ ticket.title }}</a></td>
+            <td>{{ ticket.creator.username }}</td>
+            <td>
+                {% if ticket.status == 'new' %}<span class="badge bg-new">Новая</span>{% endif %}
+                {% if ticket.status == 'in_progress' %}<span class="badge bg-progress">В работе</span>{% endif %}
+                {% if ticket.status == 'closed' %}<span class="badge bg-closed">Закрыта</span>{% endif %}
+            </td>
+            <td>{{ ticket.created_at|date:"d.m.Y H:i" }}</td>
+            <td>
+                {% if ticket.creator == request.user and ticket.status == 'new' or request.user.role == 'admin' %}
+                    <a href="{% url 'ticket_edit' ticket.pk %}" class="btn btn-primary" style="padding: 3px 8px; font-size: 12px;">Редактировать</a>
+                {% else %}
+                    <span style="color: gray; font-size: 12px;">Нет действий</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="6" style="padding: 10px; text-align: center;">Заявок не найдено.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
